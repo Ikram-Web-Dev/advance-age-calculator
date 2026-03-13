@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Advanced Age Calculator · fixed layout</title>
+  <meta name="description" content="Modern age calculator: years, months, weeks, days, hours, minutes, seconds, next birthday & more. Live seconds, dark mode, share results.">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --text-primary: #1e293b;
+      --text-secondary: #475569;
+      --card-bg: #ffffff;
+      --border-light: #e2e8f0;
+      --primary: #4CAF50;
+      --primary-dark: #3d9b40;
+      --secondary: #2196F3;
+      --shadow: 0 10px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.02);
+      --icon-filter: none;
+      --transition: all 0.2s ease;
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --card-bg: #334155;
+      --border-light: #475569;
+      --primary: #66bb6a;
+      --secondary: #64b5f6;
+      --shadow: 0 10px 25px -5px rgba(0,0,0,0.5);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      transition: background-color 0.3s, color 0.2s;
+    }
+
+    .container {
+      max-width: 1300px;
+      width: 100%;
+    }
+
+    /* header + mode row */
+    .header-flex {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      font-weight: 400;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+    }
+
+    .mode-toggle {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: 40px;
+      padding: 0.4rem;
+      display: flex;
+      gap: 0.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      font-size: 1.2rem;
+      padding: 0.5rem 1.2rem;
+      border-radius: 30px;
+      cursor: pointer;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* input cards */
+    .input-panel {
+      background: var(--surface);
+      border-radius: 32px;
+      padding: 1.8rem 2rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 2.5rem;
+      transition: var(--transition);
+    }
+
+    .date-native {
+      margin-bottom: 1.8rem;
+    }
+
+    .label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      color: var(--text-secondary);
+    }
+
+    input[type="date"] {
+      width: 100%;
+      max-width: 280px;
+      padding: 0.9rem 1.2rem;
+      border: 1px solid var(--border-light);
+      background: var(--card-bg);
+      color: var(--text-primary);
+      border-radius: 60px;
+      font-size: 1rem;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    input[type="date"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+    }
+
+    .select-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 1.2rem 0 1.5rem;
+    }
+
+    .select-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .select-group select {
+      padding: 0.8rem 1.8rem 0.8rem 1rem;
+      border: 1px solid var(--border-light);
+      background: var(--card-bg);
+      color: var(--text-primary);
+      border-radius: 40px;
+      font-size: 1rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .button-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1.2rem;
+    }
+
+    .btn {
+      padding: 0.9rem 2rem;
+      border: none;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1rem;
+      background: var(--surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-light);
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.02);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: scale(1.02);
+    }
+
+    .btn-outline:hover {
+      background: var(--border-light);
+    }
+
+    .error-message {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 0.9rem 1.5rem;
+      border-radius: 60px;
+      margin: 1rem 0 0;
+      font-weight: 500;
+      display: inline-block;
+    }
+
+    /* result grid - IMPROVED: better card sizing for large numbers */
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+      margin: 2rem 0 1.5rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      padding: 1.2rem 0.5rem;
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      transition: transform 0.2s, box-shadow 0.2s;
+      backdrop-filter: blur(2px);
+      border: 1px solid rgba(255,255,255,0.05);
+      animation: fadeUp 0.4s ease;
+      display: flex;
+      flex-direction: column;
+      min-width: 0; /* prevents overflow */
+      word-wrap: break-word;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 25px -8px rgba(0,0,0,0.15);
+    }
+
+    .card-icon {
+      font-size: 1.8rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .card-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 0.2rem;
+    }
+
+    .card-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--primary);
+      word-break: break-word;
+      overflow-wrap: break-word;
+      padding: 0 0.2rem;
+    }
+
+    /* special handling for very large numbers (minutes/seconds) */
+    .card.large-number .card-value {
+      font-size: 1.5rem; /* slightly smaller for large values */
+    }
+
+    .card-small {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 0.2rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 0.2rem;
+    }
+
+    /* next birthday row */
+    .next-bday-panel {
+      background: var(--surface);
+      border-radius: 30px;
+      padding: 1.2rem 1.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin: 1.8rem 0;
+      box-shadow: var(--shadow);
+      gap: 1rem;
+    }
+
+    .next-bday-info {
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .copy-share {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-icon {
+      background: var(--card-bg);
+      border: 1px solid var(--border-light);
+      border-radius: 40px;
+      padding: 0.6rem 1.5rem;
+      font-size: 1rem;
+      cursor: pointer;
+      color: var(--text-primary);
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-icon:hover {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    hr {
+      border: 0.5px solid var(--border-light);
+      margin: 1.2rem 0;
+    }
+
+    /* animations */
+    @keyframes fadeUp {
+      0% { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* mobile fine-tuning */
+    @media (max-width: 700px) {
+      .result-grid {
+        grid-template-columns: repeat(2, 1fr); /* 2 columns on mobile */
+        gap: 0.8rem;
+      }
+      
+      .card-value {
+        font-size: 1.5rem;
+      }
+      
+      .card.large-number .card-value {
+        font-size: 1.3rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .result-grid {
+        grid-template-columns: 1fr; /* 1 column on very small */
+      }
+      
+      .next-bday-panel {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .copy-share {
+        width: 100%;
+        justify-content: stretch;
+      }
+      
+      .btn-icon {
+        flex: 1;
+        text-align: center;
+      }
+    }
+
+    @media (min-width: 1400px) {
+      .card-value {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- header + dark mode toggle -->
+    <div class="header-flex">
+      <div>
+        <h1>Advanced Age Calculator</h1>
+        <h2>your exact time lived · seconds update live</h2>
+      </div>
+      <div class="mode-toggle">
+        <button class="mode-btn active" id="btnLight">☀️ Light</button>
+        <button class="mode-btn" id="btnDark">🌙 Dark</button>
+      </div>
+    </div>
+
+    <!-- input section -->
+    <div class="input-panel">
+      <div class="date-native">
+        <div class="label">📅 Pick date of birth</div>
+        <input type="date" id="birthDatePicker">
+      </div>
+
+      <div class="label">🎛️ or use selectors</div>
+      <div class="select-row">
+        <div class="select-group">
+          <label>Day</label>
+          <select id="daySelect"></select>
+        </div>
+        <div class="select-group">
+          <label>Month</label>
+          <select id="monthSelect"></select>
+        </div>
+        <div class="select-group">
+          <label>Year</label>
+          <select id="yearSelect"></select>
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button class="btn btn-primary" id="calcBtn">✨ Calculate Age</button>
+        <button class="btn btn-outline" id="resetBtn">↺ Reset</button>
+      </div>
+      <div id="errorBox" class="error-message" style="display: none;"></div>
+    </div>
+
+    <!-- results dynamic grid -->
+    <div id="resultContainer" style="display: none;">
+      <div class="result-grid" id="resultGrid"></div>
+
+      <!-- next birthday + extra -->
+      <div class="next-bday-panel" id="nextBdayPanel">
+        <div class="next-bday-info" id="nextBdayText"></div>
+        <div class="copy-share">
+          <button class="btn-icon" id="copySummaryBtn">📋 copy summary</button>
+          <button class="btn-icon" id="shareBtn">🔗 share my age</button>
+        </div>
+      </div>
+
+      <!-- optional planet + zodiac row (minimal) -->
+      <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: 0.5rem;">
+        <span id="zodiacSign" style="background: var(--surface); padding: 0.5rem 1.2rem; border-radius: 40px;"></span>
+        <span id="dogYears" style="background: var(--surface); padding: 0.5rem 1.2rem; border-radius: 40px;"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ---------- DOM elements ----------
+      const birthDatePicker = document.getElementById('birthDatePicker');
+      const daySelect = document.getElementById('daySelect');
+      const monthSelect = document.getElementById('monthSelect');
+      const yearSelect = document.getElementById('yearSelect');
+      const calcBtn = document.getElementById('calcBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const errorBox = document.getElementById('errorBox');
+      const resultContainer = document.getElementById('resultContainer');
+      const resultGrid = document.getElementById('resultGrid');
+      const nextBdayText = document.getElementById('nextBdayText');
+      const zodiacSpan = document.getElementById('zodiacSign');
+      const dogYearsSpan = document.getElementById('dogYears');
+      const copyBtn = document.getElementById('copySummaryBtn');
+      const shareBtn = document.getElementById('shareBtn');
+
+      // dark mode
+      const btnLight = document.getElementById('btnLight');
+      const btnDark = document.getElementById('btnDark');
+
+      // ---------- state ----------
+      let birthDate = null;               // valid Date obj (utc midnight)
+      let lastResult = null;              // store result for live seconds
+      let secondsInterval = null;
+      let currentYear = new Date().getFullYear();
+
+      // ---------- populate selects ----------
+      function populateSelects() {
+        // days 1-31
+        for (let d = 1; d <= 31; d++) {
+          let opt = document.createElement('option');
+          opt.value = d;
+          opt.textContent = d;
+          daySelect.appendChild(opt);
+        }
+        // months 1-12
+        for (let m = 1; m <= 12; m++) {
+          let opt = document.createElement('option');
+          opt.value = m;
+          opt.textContent = new Date(2000, m-1, 1).toLocaleString('default', { month: 'long' });
+          monthSelect.appendChild(opt);
+        }
+        // years (1900 - current + 5)
+        for (let y = currentYear; y >= 1900; y--) {
+          let opt = document.createElement('option');
+          opt.value = y;
+          opt.textContent = y;
+          yearSelect.appendChild(opt);
+        }
+        // set defaults to today (approx)
+        let today = new Date();
+        daySelect.value = today.getDate();
+        monthSelect.value = today.getMonth() + 1;
+        yearSelect.value = today.getFullYear() - 30; // just an example
+      }
+      populateSelects();
+
+      // ---------- helper: update UI from date picker or selects ----------
+      function getSelectedDate() {
+        if (birthDatePicker.value) {
+          return new Date(birthDatePicker.value + 'T00:00:00'); // local midnight
+        } else {
+          let d = parseInt(daySelect.value, 10);
+          let m = parseInt(monthSelect.value, 10) - 1;
+          let y = parseInt(yearSelect.value, 10);
+          return new Date(y, m, d);
+        }
+      }
+
+      // validate date
+      function isValidDate(d) {
+        return d instanceof Date && !isNaN(d) && d.getFullYear() > 1900 && d <= new Date();
+      }
+
+      // ---------- core calculations ----------
+      function computeAge(birth) {
+        let now = new Date();
+        let diffMs = now - birth;
+        if (diffMs < 0) return null;
+
+        // exact years (approx)
+        let ageYears = now.getFullYear() - birth.getFullYear();
+        let m = now.getMonth() - birth.getMonth();
+        if (m < 0 || (m === 0 && now.getDate() < birth.getDate())) ageYears--;
+
+        // helper for diff
+        const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+        const totalHours = Math.floor(diffMs / (1000 * 60 * 60));
+        const totalMinutes = Math.floor(diffMs / (1000 * 60));
+        const totalSeconds = Math.floor(diffMs / 1000);
+        const totalMonths = ageYears * 12 + (now.getMonth() - birth.getMonth() + (now.getDate() < birth.getDate() ? -1 : 0));
+        const totalWeeks = Math.floor(totalDays / 7);
+
+        // next birthday
+        let nextBirth = new Date(now.getFullYear(), birth.getMonth(), birth.getDate());
+        if (nextBirth < now) nextBirth.setFullYear(nextBirth.getFullYear() + 1);
+        let daysToNext = Math.ceil((nextBirth - now) / (1000*60*60*24));
+        if (daysToNext < 0) daysToNext = 0;
+
+        // birth day of week
+        const birthWeekday = birth.toLocaleDateString('default', { weekday: 'long' });
+
+        // zodiac (simple)
+        const zodiac = getZodiac(birth.getMonth(), birth.getDate());
+
+        // chinese zodiac (simplified by year)
+        const chineseZodiac = ['Rat','Ox','Tiger','Rabbit','Dragon','Snake','Horse','Goat','Monkey','Rooster','Dog','Pig'];
+        const cz = chineseZodiac[(birth.getFullYear() - 1900) % 12];
+
+        // dog years: first year = 15, second = 9, each human year = 4
+        let dogYears = 0;
+        if (ageYears >= 1) dogYears = 15;
+        if (ageYears >= 2) dogYears += 9;
+        if (ageYears > 2) dogYears += (ageYears - 2) * 4;
+
+        return {
+          years: ageYears,
+          months: totalMonths,
+          weeks: totalWeeks,
+          days: totalDays,
+          hours: totalHours,
+          minutes: totalMinutes,
+          seconds: totalSeconds,
+          nextBirthday: nextBirth,
+          daysToNext,
+          birthWeekday,
+          zodiac,
+          chinese: cz,
+          dogYears: dogYears.toFixed(1),
+        };
+      }
+
+      function getZodiac(month, day) {
+        if ((month === 3 && day >=21) || (month === 4 && day <=19)) return '♈ Aries';
+        if ((month === 4 && day >=20) || (month === 5 && day <=20)) return '♉ Taurus';
+        if ((month === 5 && day >=21) || (month === 6 && day <=20)) return '♊ Gemini';
+        if ((month === 6 && day >=21) || (month === 7 && day <=22)) return '♋ Cancer';
+        if ((month === 7 && day >=23) || (month === 8 && day <=22)) return '♌ Leo';
+        if ((month === 8 && day >=23) || (month === 9 && day <=22)) return '♍ Virgo';
+        if ((month === 9 && day >=23) || (month === 10 && day <=22)) return '♎ Libra';
+        if ((month === 10 && day >=23) || (month === 11 && day <=21)) return '♏ Scorpio';
+        if ((month === 11 && day >=22) || (month === 12 && day <=21)) return '♐ Sagittarius';
+        if ((month === 12 && day >=22) || (month === 1 && day <=19)) return '♑ Capricorn';
+        if ((month === 1 && day >=20) || (month === 2 && day <=18)) return '♒ Aquarius';
+        return '♓ Pisces';
+      }
+
+      // render grid from result object - with improved card handling
+      function renderResults(r) {
+        if (!r) return;
+        
+        // Helper to format large numbers with commas for better readability
+        const formatNumber = (num) => {
+          return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        };
+        
+        const cards = [
+          { icon: '🎂', title: 'Age', value: r.years, unit: 'Years', large: false },
+          { icon: '📅', title: 'Total Months', value: formatNumber(r.months), unit: 'Months', large: r.months > 9999 },
+          { icon: '📆', title: 'Total Weeks', value: formatNumber(r.weeks), unit: 'Weeks', large: r.weeks > 9999 },
+          { icon: '⏳', title: 'Total Days', value: formatNumber(r.days), unit: 'Days', large: r.days > 9999 },
+          { icon: '⏰', title: 'Total Hours', value: formatNumber(r.hours), unit: 'Hours', large: true },
+          { icon: '⚡', title: 'Total Minutes', value: formatNumber(r.minutes), unit: 'Minutes', large: true },
+          { icon: '🔴', title: 'Total Seconds', value: formatNumber(r.seconds), unit: 'Seconds', large: true },
+          { icon: '🎈', title: 'Next Birthday', value: r.nextBirthday.toLocaleDateString('default', { day:'numeric', month:'short', year:'numeric' }), unit: '', large: false },
+          { icon: '⏱️', title: 'Days to Birthday', value: r.daysToNext, unit: 'Days', large: false },
+          { icon: '🐣', title: 'Birth Day', value: r.birthWeekday, unit: '', large: false },
+        ];
+        
+        resultGrid.innerHTML = cards.map(c => `
+          <div class="card ${c.large ? 'large-number' : ''}">
+            <div class="card-icon">${c.icon}</div>
+            <div class="card-title">${c.title}</div>
+            <div class="card-value">${c.value}</div>
+            <div class="card-small">${c.unit}</div>
+          </div>
+        `).join('');
+
+        nextBdayText.innerHTML = `<span>🎂 Next: ${r.nextBirthday.toLocaleDateString('default', { day:'numeric', month:'long', year:'numeric' })}</span><span>⏳ ${r.daysToNext} days left</span>`;
+        zodiacSpan.innerHTML = `${r.zodiac} · ${r.chinese} · 🐕 ${r.dogYears} dog years`;
+      }
+
+      // update seconds live
+      function startSecondsUpdater(birth) {
+        if (secondsInterval) clearInterval(secondsInterval);
+        secondsInterval = setInterval(() => {
+          if (!birth) return;
+          let now = new Date();
+          let diffSec = Math.floor((now - birth) / 1000);
+          let diffMin = Math.floor((now - birth) / (1000 * 60));
+          
+          // Update seconds card (index 6)
+          let cards = document.querySelectorAll('.card');
+          if (cards.length >= 7) {
+            let secCard = cards[6];
+            let minCard = cards[5];
+            
+            if (secCard) {
+              let valDiv = secCard.querySelector('.card-value');
+              if (valDiv) valDiv.innerText = diffSec.toLocaleString();
+            }
+            
+            if (minCard) {
+              let valDiv = minCard.querySelector('.card-value');
+              if (valDiv) valDiv.innerText = diffMin.toLocaleString();
+            }
+          }
+          
+          // also refresh days to next birthday
+          if (lastResult) {
+            let nxt = lastResult.nextBirthday;
+            let daysLeft = Math.ceil((nxt - now) / (1000*60*60*24));
+            if (daysLeft < 0) daysLeft = 0;
+            let daysCard = document.querySelectorAll('.card')[8];
+            if (daysCard) daysCard.querySelector('.card-value').innerText = daysLeft;
+          }
+        }, 1000);
+      }
+
+      // main calculate
+      function calculateAndDisplay() {
+        errorBox.style.display = 'none';
+        let selected = getSelectedDate();
+        if (!isValidDate(selected)) {
+          errorBox.style.display = 'block';
+          errorBox.innerText = '❌ Please enter a valid past date.';
+          resultContainer.style.display = 'none';
+          return;
+        }
+        birthDate = selected;
+        const res = computeAge(birthDate);
+        if (!res) {
+          errorBox.style.display = 'block';
+          errorBox.innerText = '❌ Date must be in the past.';
+          resultContainer.style.display = 'none';
+          return;
+        }
+        lastResult = res;
+        renderResults(res);
+        resultContainer.style.display = 'block';
+        startSecondsUpdater(birthDate);
+      }
+
+      // reset
+      function resetAll() {
+        if (secondsInterval) clearInterval(secondsInterval);
+        birthDatePicker.value = '';
+        // set selects to default
+        let today = new Date();
+        daySelect.value = today.getDate();
+        monthSelect.value = today.getMonth() + 1;
+        yearSelect.value = today.getFullYear() - 30;
+        resultContainer.style.display = 'none';
+        errorBox.style.display = 'none';
+        lastResult = null;
+      }
+
+      // event listeners
+      calcBtn.addEventListener('click', calculateAndDisplay);
+      resetBtn.addEventListener('click', resetAll);
+
+      // copy summary
+      copyBtn.addEventListener('click', () => {
+        if (!lastResult) return;
+        let r = lastResult;
+        let text = `I am ${r.years} years, ${r.months} months old · ${r.days} days · next birthday in ${r.daysToNext} days (${r.nextBirthday.toLocaleDateString()})`;
+        navigator.clipboard?.writeText(text).then(() => alert('📋 Summary copied!'));
+      });
+
+      shareBtn.addEventListener('click', () => {
+        if (!lastResult) return;
+        let r = lastResult;
+        let shareText = `My age: ${r.years} years, ${r.months} months, ${r.days} days. Next bday in ${r.daysToNext} days 🎂`;
+        if (navigator.share) navigator.share({ title: 'My age', text: shareText }).catch(()=>{});
+        else alert('🔗 ' + shareText);
+      });
+
+      // dark/light mode
+      btnLight.addEventListener('click', () => {
+        document.body.classList.remove('dark');
+        btnLight.classList.add('active');
+        btnDark.classList.remove('active');
+      });
+      btnDark.addEventListener('click', () => {
+        document.body.classList.add('dark');
+        btnDark.classList.add('active');
+        btnLight.classList.remove('active');
+      });
+
+      // optionally sync picker & selects
+      birthDatePicker.addEventListener('change', function() {
+        if (this.value) {
+          let d = new Date(this.value + 'T00:00');
+          daySelect.value = d.getDate();
+          monthSelect.value = d.getMonth() + 1;
+          yearSelect.value = d.getFullYear();
+        }
+      });
+
+      // default example on load (optional)
+      window.addEventListener('load', ()=>{
+        let d = new Date();
+        d.setFullYear(d.getFullYear() - 27);
+        let y = d.getFullYear();
+        let m = d.getMonth()+1;
+        let day = d.getDate();
+        birthDatePicker.value = `${y}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        daySelect.value = day;
+        monthSelect.value = m;
+        yearSelect.value = y;
+        calculateAndDisplay();
+      });
+    })();
+  </script>
+</body>
+</html>
